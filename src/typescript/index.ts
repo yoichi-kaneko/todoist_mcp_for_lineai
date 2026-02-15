@@ -69,6 +69,27 @@ server.registerTool(
   },
 );
 
+server.registerTool(
+  "get_comments_by_task_id",
+  {
+    description: "Get all comments for a specific task from Todoist",
+    inputSchema: {
+      task_id: z.string().describe("The task ID to get comments for"),
+    },
+  },
+  async ({ task_id }) => {
+    const comments = await todoistApi.getComments({ taskId: task_id });
+    return {
+      content: [
+        {
+          type: "text" as const,
+          text: JSON.stringify(comments, null, 2),
+        },
+      ],
+    };
+  },
+);
+
 // Start the server
 async function main() {
   const transport = new StdioServerTransport();
