@@ -1,6 +1,7 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { TodoistApi } from "@doist/todoist-api-typescript";
+import { z } from "zod";
 
 function getApiToken(): string {
   const token = process.env.TODOIST_API_TOKEN;
@@ -32,6 +33,36 @@ server.registerTool(
         {
           type: "text" as const,
           text: JSON.stringify(tasks, null, 2),
+        },
+      ],
+    };
+  },
+);
+
+server.registerTool(
+  "todoist_get_completed_tasks_by_date",
+  {
+    description:
+      "Get completed tasks for a specific date from Todoist by completion date",
+    inputSchema: {
+      date: z
+        .string()
+        .describe("Target date in YYYY-MM-DD format (e.g. 2024-01-15)"),
+    },
+  },
+  async ({ date }) => {
+    const since = `${date}T00:00:00`;
+    const until = `${date}T23:59:59`;
+
+    const result = await todoistApi.getCompletedTasksByCompletionDate({
+      since,
+      until,
+    });
+    return {
+      content: [
+        {
+          type: "text" as const,
+          text: JSON.stringify(result, null, 2),
         },
       ],
     };
