@@ -1,5 +1,6 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import { z } from "zod";
 
 // Create server instance
 const server = new McpServer({
@@ -8,10 +9,12 @@ const server = new McpServer({
 });
 
 // Register tools
-server.tool(
+server.registerTool(
   "hello_world",
-  "Returns a Hello, World!! greeting message",
-  {},
+  {
+    description: "Returns a Hello, World!! greeting message",
+    inputSchema: z.object({}),  // 引数なしの場合
+  },
   async () => {
     return {
       content: [
