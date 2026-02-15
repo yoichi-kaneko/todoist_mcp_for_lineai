@@ -1,0 +1,2 @@
+# todoist_mcp_for_lineai
+LINEのAI「碧衣」用に必要となるTodoistのAPIを取得するためのMCPリポジトリです
