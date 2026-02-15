@@ -1,6 +1,17 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
-import { z } from "zod";
+import { TodoistApi } from "@doist/todoist-api-typescript";
+
+function getApiToken(): string {
+  const token = process.env.TODOIST_API_TOKEN;
+  if (!token) {
+    console.error("TODOIST_API_TOKEN environment variable is not set");
+    process.exit(1);
+  }
+  return token;
+}
+
+const todoistApi = new TodoistApi(getApiToken());
 
 // Create server instance
 const server = new McpServer({
@@ -10,17 +21,17 @@ const server = new McpServer({
 
 // Register tools
 server.registerTool(
-  "hello_world",
+  "todoist_get_all_tasks",
   {
-    description: "Returns a Hello, World!! greeting message",
-    inputSchema: z.object({}),  // 引数なしの場合
+    description: "Get all tasks from Todoist",
   },
   async () => {
+    const tasks = await todoistApi.getTasks();
     return {
       content: [
         {
           type: "text" as const,
-          text: "Hello, World!!",
+          text: JSON.stringify(tasks, null, 2),
         },
       ],
     };
