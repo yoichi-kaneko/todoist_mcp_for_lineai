@@ -70,7 +70,7 @@ server.registerTool(
 );
 
 server.registerTool(
-  "get_comments_by_task_id",
+  "todoist_get_comments_by_task_id",
   {
     description: "Get all comments for a specific task from Todoist",
     inputSchema: {
