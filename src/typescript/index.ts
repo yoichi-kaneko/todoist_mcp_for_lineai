@@ -90,6 +90,28 @@ server.registerTool(
   },
 );
 
+server.registerTool(
+  "todoist_create_task_to_inbox",
+  {
+    description: "Create a new task in Todoist Inbox",
+    inputSchema: {
+      content: z.string().describe("The task title"),
+      description: z.string().optional().describe("Additional details for the task"),
+    },
+  },
+  async ({ content, description }: { content: string; description?: string }) => {
+    const task = await todoistApi.addTask({ content, description });
+    return {
+      content: [
+        {
+          type: "text" as const,
+          text: JSON.stringify(task, null, 2),
+        },
+      ],
+    };
+  },
+);
+
 // Start the server
 async function main() {
   const transport = new StdioServerTransport();
